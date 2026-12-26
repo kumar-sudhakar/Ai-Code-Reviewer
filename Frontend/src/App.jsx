@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import "prismjs/themes/prism-tomorrow.css";
 import Editor from "react-simple-code-editor";
 import prism from "prismjs";
@@ -15,116 +15,132 @@ function App() {
 
   const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
-  useEffect(() => {
-    prism.highlightAll();
-  }, []);
-
+  // AI Code Review Function
   async function reviewCode() {
-    if (!code.trim()) return;
+    if (!code.trim()) {
+      setReview("Please enter some code to review.");
+      return;
+    }
+
+    if (!backendUrl) {
+      setReview("Backend URL is missing. Check your frontend .env file.");
+      return;
+    }
 
     setLoading(true);
     setReview("");
 
     try {
       const response = await axios.post(
-        `${backendUrl}/ai/get-review`,
-        { code }
+        `${backendUrl.replace(/\/$/, "")}/ai/get-review`,
+        { code },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+          timeout: 60000,
+        }
       );
 
-      // Handle both string and object responses
       setReview(
-        typeof response.data === "string"
-          ? response.data
-          : response.data.review || JSON.stringify(response.data, null, 2)
+        response.data.review ||
+        "The AI could not generate a review."
       );
+
     } catch (err) {
-      console.error("Review Error:", err);
+      console.error("Review Error:", err.response?.data || err);
 
       setReview(
         err.response?.data?.message ||
-        "⚠️ Error connecting to server. Please check your backend."
+        err.message ||
+        "Error connecting to backend. Please try again."
       );
+
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="h-screen w-screen bg-gradient-to-r from-gray-900 via-black to-gray-900 text-white flex flex-col">
+    <div className="min-h-screen w-full bg-gradient-to-r from-gray-900 via-black to-gray-900 text-white flex flex-col">
 
-      {/* Header */}
       <h1 className="text-3xl font-bold text-center py-6">
         ⚡ AI Code Reviewer
       </h1>
 
-      {/* Main Content */}
-      <main className="flex flex-1 gap-6 px-8 pb-8 w-full">
+      <main className="flex flex-1 flex-col lg:flex-row gap-6 px-4 md:px-8 pb-8 w-full">
 
-        {/* Left: Code Editor */}
-        <div className="flex-1 bg-black/80 border border-gray-700 rounded-2xl shadow-lg p-4 flex flex-col relative">
+        {/* Code Editor */}
+        <div className="flex-1 min-h-[450px] bg-black/80 border border-gray-700 rounded-2xl shadow-lg p-4 flex flex-col">
 
-          <div className="flex-1 overflow-y-auto rounded-lg border border-gray-800 relative">
+          <h2 className="text-lg font-semibold mb-3">
+            Your Code
+          </h2>
 
-            {/* Placeholder */}
+          <div className="flex-1 overflow-auto rounded-lg border border-gray-800 relative bg-[#0c0c0c]">
+
             {code.trim() === "" && (
-              <span className="absolute top-3 left-3 text-gray-500 pointer-events-none">
+              <span className="absolute top-3 left-3 text-gray-500 pointer-events-none z-10">
                 Enter your code here...
               </span>
             )}
 
             <Editor
               value={code}
-              onValueChange={(newCode) => setCode(newCode)}
+              onValueChange={setCode}
               highlight={(code) =>
                 prism.highlight(
                   code,
-                  prism.languages.javascript,
+                  prism.languages.javascript || prism.languages.clike,
                   "javascript"
                 )
               }
               padding={12}
               style={{
-                fontFamily: '"Fira code", "Fira Mono", monospace',
-                fontSize: 16,
+                fontFamily: '"Fira Code", monospace',
+                fontSize: 15,
                 minHeight: "100%",
+                width: "100%",
                 backgroundColor: "transparent",
                 color: "white",
-                overflow: "auto",
-                maxHeight: "calc(100vh - 200px)",
+                outline: "none",
               }}
             />
           </div>
 
-          {/* Review Button */}
           <button
             onClick={reviewCode}
             disabled={!code.trim() || loading}
-            className={`mt-4 px-6 py-2 rounded-2xl font-semibold shadow-lg transition transform hover:scale-105 ${
+            className={`mt-4 px-6 py-3 rounded-xl font-semibold shadow-lg transition ${
               code.trim() && !loading
                 ? "bg-purple-600 hover:bg-purple-700 text-white"
                 : "bg-gray-700 text-gray-400 cursor-not-allowed"
             }`}
           >
-            {loading ? "🔍 Reviewing..." : "🚀 Review"}
+            {loading ? "🔍 Reviewing..." : "🚀 Review Code"}
           </button>
         </div>
 
-        {/* Right: AI Review Output */}
-        <div className="flex-1 bg-gray-800/80 border border-gray-700 rounded-2xl shadow-lg p-4 overflow-y-auto max-h-[calc(100vh-120px)]">
+        {/* AI Review Output */}
+        <div className="flex-1 min-h-[450px] bg-gray-800/80 border border-gray-700 rounded-2xl shadow-lg p-5 overflow-y-auto">
+
+          <h2 className="text-lg font-semibold mb-4">
+            AI Review Results
+          </h2>
 
           {loading ? (
             <p className="text-center text-lg font-semibold text-purple-400 animate-pulse">
               Analyzing your code...
             </p>
           ) : review ? (
-            <div className="prose prose-invert max-w-none">
+            <div className="prose prose-invert max-w-none break-words">
               <Markdown rehypePlugins={[rehypeHighlight]}>
                 {review}
               </Markdown>
             </div>
           ) : (
-            <p className="text-gray-400 text-center">
-              Your AI review will appear here.
+            <p className="text-gray-400 text-center mt-10">
+              Your AI code review will appear here.
             </p>
           )}
 
