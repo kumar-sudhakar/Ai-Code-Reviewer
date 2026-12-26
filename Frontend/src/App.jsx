@@ -1,32 +1,23 @@
-
 import { useState } from "react";
 import axios from "axios";
 import Editor from "react-simple-code-editor";
-import prism from "prismjs";
-import "prismjs/components/prism-javascript";
-import "prismjs/themes/prism-tomorrow.css";
 import Markdown from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
+import "prismjs/themes/prism-tomorrow.css";
 import "highlight.js/styles/github-dark.css";
 import "./App.css";
 
-const starterCode = `function calculateTotal(items) {
-  let total = 0;
+const starterCode = `// Paste your code here
+// CodeLens supports multiple programming languages.
 
-  for (let i = 0; i < items.length; i++) {
-    total = total + items[i].price;
-  }
-
-  return total;
+function greet(name) {
+  return "Hello, " + name;
 }
 
-console.log(calculateTotal([
-  { price: 100 },
-  { price: 200 }
-]));`;
+console.log(greet("Developer"));`;
 
 function App() {
-  const [code, setCode] = useState(starterCode);
+  const [code, setCode] = useState("");
   const [review, setReview] = useState("");
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -97,7 +88,9 @@ function App() {
       <nav className="navbar">
         <a href="#" className="brand">
           <span className="brand-icon">{"</>"}</span>
-          <span>Code<span className="brand-highlight">Lens</span></span>
+          <span>
+            Code<span className="brand-highlight">Lens</span>
+          </span>
         </a>
 
         <a
@@ -131,11 +124,13 @@ function App() {
           <div className="panel">
             <div className="panel-header">
               <div>
-                <h2>Code Editor</h2>
-                <span className="panel-subtitle">JavaScript</span>
+                <h2>Your Code</h2>
+                <span className="panel-subtitle">
+                  Paste code in any programming language
+                </span>
               </div>
 
-              <span className="language-tag">JS</span>
+              <span className="language-tag">Auto Detect</span>
             </div>
 
             <div className="editor-toolbar">
@@ -145,7 +140,7 @@ function App() {
                 <span />
               </div>
 
-              <span className="filename">main.js</span>
+              <span className="filename">Code Editor</span>
 
               <button
                 className="text-button"
@@ -162,16 +157,11 @@ function App() {
               <Editor
                 value={code}
                 onValueChange={setCode}
-                highlight={(value) =>
-                  prism.highlight(
-                    value,
-                    prism.languages.javascript,
-                    "javascript"
-                  )
-                }
+                highlight={(value) => value}
                 padding={16}
                 textareaId="code-editor"
                 className="code-editor"
+                placeholder="// Paste your code here..."
                 style={{
                   fontFamily: '"Fira Code", Consolas, monospace',
                   fontSize: 14,
