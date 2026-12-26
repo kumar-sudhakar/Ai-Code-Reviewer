@@ -1,65 +1,124 @@
+/* AI CODE REVIEWER - MODERN UI */
 
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
 
 * {
-  margin: 0%;
-  padding: 0%;
   box-sizing: border-box;
 }
 
-html,
-body,
-#root {
-  height: 100%;
-  width: 100%;
-}
-
-main {
-  height: 100%;
-  width: 100%;
-  padding: 1.5rem;
-  display: flex;
-  gap: 1rem;
-}
-
-main .left,
-main .right {
-  height: 100%;
-  flex-basis: 50%;
-  border-radius: 0.7rem;
-}
-
-main .left {
-  background-color: #000000;
-  position: relative;
-}
-
-.left .code,
-.code pre,
-.code pre code {
-  height: 100%;
-  width: 100%;
+body {
   margin: 0;
-  border-radius: 0.7rem;
-  background-color: #0c0c0c;
+  min-width: 320px;
+  min-height: 100vh;
+  background: #080b14;
+  color: #f8fafc;
+  font-family: Inter, system-ui, sans-serif;
 }
 
-main .left .review {
-  position: absolute;
-  bottom: 1rem;
-  right: 1rem;
-  background-color: rgb(219, 219, 255);
-  color: #000000;
-  padding: 0.5rem 2rem;
-  font-weight: 500;
+button {
   cursor: pointer;
-  user-select: none;
-  border-radius: 0.7rem;
+  -webkit-tap-highlight-color: transparent;
+  transition: all 0.25s ease;
 }
 
+button:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 4px;
+}
 
-main .right {
-  background-color: #343434;
-  padding: 1rem 2rem;
-  font-size: 1.5rem;
-  overflow: auto;
+/* Code editor */
+textarea {
+  caret-color: #a78bfa !important;
+}
+
+textarea:focus {
+  outline: none !important;
+}
+
+pre,
+code,
+textarea {
+  font-family: "Fira Code", "Consolas", monospace !important;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.prose {
+  max-width: 100%;
+  color: #d1d5db;
+  line-height: 1.8;
+}
+
+.prose h1,
+.prose h2,
+.prose h3 {
+  color: #c4b5fd;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.prose p {
+  margin: 0.75rem 0;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.5rem;
+}
+
+.prose li {
+  margin: 0.4rem 0;
+}
+
+.prose pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 1rem;
+  border: 1px solid #303747;
+  border-radius: 12px;
+  background: #0b1020;
+}
+
+.prose code {
+  overflow-wrap: anywhere;
+}
+
+.prose :not(pre) > code {
+  color: #c4b5fd;
+  background: #25213b;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+/* Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #475569 #0b1020;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8b5cf6;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .prose {
+    font-size: 14px;
+  }
 }
